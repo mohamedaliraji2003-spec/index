@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة أرباح الأسهم</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 400px;
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    h2 {
+      color: #22c55e;
+    }
+
+    select, input {
+      width: 90%;
+      padding: 14px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    button {
+      padding: 14px 20px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: #22c55e;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .reset {
+      background: #ef4444;
+      color: white;
+      margin-left: 5px;
+    }
+
+    .result {
+      margin-top: 10px;
+      background: #334155;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .info {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 5px;
+      direction: rtl;
+    }
+
+    .footer {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 480px) {
+      select, input, button {
+        font-size: 18px;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>📊 حاسبة أرباح الأسهم</h2>
+
+  <select id="company" onchange="updateInfo()">
+    <option value="mansour">مصرف المنصور</option>
+    <option value="ahli">المصرف الأهلي العراقي</option>
+    <option value="baghdad">مصرف بغداد</option>
+    <option value="asia">شركة اسياسيل</option>
+    <option value="pepsi">شركة بيبسي</option>
+    <option value="pharma">المنصور للصناعات الدوائية</option>
+  </select>
+
+  <div class="info" id="companyInfo"></div>
+
+  <input type="number" id="shares" placeholder="عدد الأسهم">
+  <input type="number" id="price" placeholder="متوسط سعر الشراء">
+
+  <button onclick="calculate()">احسب</button>
+  <button class="reset" onclick="resetAll()">مسح</button>
+
+  <div class="result" id="cash"></div>
+  <div class="result" id="bonus"></div>
+  <div class="result" id="cashPercent"></div>
+  <div class="result" id="bonusPercentResult"></div>
+  <div class="result" id="totalPercent"></div>
+
+  <div class="footer">
+    <p>محمد علي</p>
+    <p>telegram / ig : moe4li</p>
+  </div>
+
+</div>
+
+<script>
+function format(num) {
+  return Math.floor(num).toLocaleString();
+}
+
+function getData(company) {
+  if (company === "mansour") return { cash: 0.1, bonus: 31.46 };
+  return null;
+}
+
+function updateInfo() {
+  let company = document.getElementById("company").value;
+  let data = getData(company);
+
+  if (data) {
+    document.getElementById("companyInfo").innerHTML =
+      "ربح السهم: " + data.cash + " دينار | نسبة الرسملة: " + data.bonus + "٪";
+  } else {
+    document.getElementById("companyInfo").innerHTML =
+      "لا توجد بيانات حالياً";
+  }
+}
+
+function calculate() {
+
+  let shares = parseFloat(document.getElementById("shares").value);
+  let price = parseFloat(document.getElementById("price").value);
+  let company = document.getElementById("company").value;
+
+  if (isNaN(shares) || isNaN(price)) {
+    alert("املأ الحقول");
+    return;
+  }
+
+  let data = getData(company);
+
+  if (!data) {
+    alert("لا توجد بيانات لهذه الشركة حالياً");
+    return;
+  }
+
+  let totalInvestment = shares * price;
+
+  let cash = shares * data.cash;
+  let bonusShares = shares * (data.bonus / 100);
+  let bonusValue = bonusShares * price;
+
+  let cashReturn = (cash / totalInvestment) * 100;
+  let bonusReturn = (bonusValue / totalInvestment) * 100;
+  let totalReturn = cashReturn + bonusReturn;
+
+  document.getElementById("cash").innerHTML =
+    "💰 الأرباح النقدية: " + format(cash) + " دينار";
+
+  document.getElementById("bonus").innerHTML ="🎁 الأسهم المجانية: " + format(bonusShares) + " سهم";
+
+  document.getElementById("cashPercent").innerHTML =
+    "📊 نسبة ربح الكاش: " + cashReturn.toFixed(2) + "٪";
+
+  document.getElementById("bonusPercentResult").innerHTML =
+    "📈 نسبة ربح الأسهم: " + bonusReturn.toFixed(2) + "٪";
+
+  document.getElementById("totalPercent").innerHTML =
+    "🚀 الربح الكلي: " + totalReturn.toFixed(2) + "٪";
+}
+
+function resetAll() {
+  document.getElementById("shares").value = "";
+  document.getElementById("price").value = "";
+
+  document.getElementById("cash").innerHTML = "";
+  document.getElementById("bonus").innerHTML = "";
+  document.getElementById("cashPercent").innerHTML = "";
+  document.getElementById("bonusPercentResult").innerHTML = "";
+  document.getElementById("totalPercent").innerHTML = "";
+}
+
+updateInfo();
+</script>
+
+</body>
+</html>
